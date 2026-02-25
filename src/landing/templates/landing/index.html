@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}Главная - Вязание на заказ{% endblock %}
+
+{% block content %}
+<div class="container">
+    <section style="padding: 4rem 0; text-align: center;">
+        <h2>Ручная работа с любовью</h2>
+        <p style="font-size: 1.2rem; margin: 1rem 0;">
+            Индивидуальное вязание на заказ. Свитера, шарфы, шапки, пледы и другие изделия
+        </p>
+        <a href="#contact" class="btn">Оставить заявку</a>
+    </section>
+
+    <section style="padding: 3rem 0;">
+        <h3 style="text-align: center; margin-bottom: 2rem;">Почему выбирают нас</h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem;">
+            <div style="text-align: center; padding: 1rem;">
+                <h4>Натуральные материалы</h4>
+                <p>Используем только качественную пряжу</p>
+            </div>
+            <div style="text-align: center; padding: 1rem;">
+                <h4>Индивидуальный подход</h4>
+                <p>Учитываем все ваши пожелания</p>
+            </div>
+            <div style="text-align: center; padding: 1rem;">
+                <h4>Точно в срок</h4>
+                <p>Соблюдаем оговоренные сроки</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" style="padding: 3rem 0;">
+        <h3 style="text-align: center; margin-bottom: 2rem;">Связаться с нами</h3>
+        <div style="max-width: 600px; margin: 0 auto;">
+            <form method="post">
+                {% csrf_token %}
+                {% for field in form %}
+                <div class="form-group">
+                    {{ field.label_tag }}
+                    {{ field }}
+                    {% if field.errors %}
+                    <small style="color: red;">{{ field.errors }}</small>
+                    {% endif %}
+                </div>
+                {% endfor %}
+                <button type="submit" class="btn" style="width: 100%;">Отправить заявку</button>
+            </form>
+        </div>
+    </section>
+</div>
+{% endblock %}

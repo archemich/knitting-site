@@ -16,7 +16,7 @@ class PortfolioItem(models.Model):
 
 class PortfolioImage(models.Model):
     item = models.ForeignKey(PortfolioItem, related_name='images', on_delete=models.CASCADE)
-    image = models.ImageField(upload_to='portfolio/')
+    image = models.ImageField(upload_to='portfolio_photos/')
     is_main = models.BooleanField(default=False)
 
     class Meta:

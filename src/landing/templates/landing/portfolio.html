@@ -1,0 +1,185 @@
+{% extends 'base.html' %}
+
+{% block title %}Портфолио - Вязание на заказ{% endblock %}
+
+{% block content %}
+<div class="container">
+    <section style="padding: 3rem 0;">
+        <h2 style="text-align: center; margin-bottom: 2rem;">Мои работы</h2>
+        
+        {% if items %}
+        <div class="portfolio-grid">
+            {% for item in items %}
+            <div class="portfolio-card" onclick="openModal({{ item.pk }})">
+                {% with item.images.all|first as main_image %}
+                {% if main_image %}
+                <img src="{{ main_image.image.url }}" alt="{{ item.title }}" class="portfolio-card-image">
+                {% else %}
+                <div class="portfolio-card-placeholder">Нет фото</div>
+                {% endif %}
+                {% endwith %}
+                <h3>{{ item.title }}</h3>
+                <p>{{ item.description|truncatewords:20 }}</p>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p style="text-align: center;">Портфолио пока пусто</p>
+        {% endif %}
+    </section>
+</div>
+
+<div id="portfolioModal" class="modal">
+    <div class="modal-content">
+        <span class="modal-close" onclick="closeModal()">&times;</span>
+        <div id="modalBody"></div>
+    </div>
+</div>
+
+<style>
+    .portfolio-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 2rem;
+    }
+    .portfolio-card {
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        overflow: hidden;
+        cursor: pointer;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .portfolio-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+    .portfolio-card-image {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+    }
+    .portfolio-card-placeholder {
+        width: 100%;
+        height: 200px;
+        background: #f0f0f0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #999;
+    }
+    .portfolio-card h3 {
+        padding: 1rem 1rem 0.5rem;
+    }
+    .portfolio-card p {
+        padding: 0 1rem 1rem;
+        color: #666;
+    }
+    
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0,0,0,0.5);
+    }
+    .modal-content {
+        background-color: #fff;
+        margin: 5% auto;
+        padding: 2rem;
+        border-radius: 8px;
+        max-width: 800px;
+        width: 90%;
+        max-height: 80vh;
+        overflow-y: auto;
+        position: relative;
+    }
+    .modal-close {
+        position: absolute;
+        top: 1rem;
+        right: 1.5rem;
+        font-size: 2rem;
+        cursor: pointer;
+    }
+    .modal-images {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+    .modal-images img {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+        border-radius: 4px;
+    }
+    .modal-tags {
+        margin-top: 1rem;
+    }
+    .modal-tags span {
+        display: inline-block;
+        background: #f0f0f0;
+        padding: 0.25rem 0.75rem;
+        border-radius: 15px;
+        margin: 0.25rem;
+        font-size: 0.875rem;
+    }
+</style>
+
+<script>
+    const portfolioData = {
+        {% for item in items %}
+        {{ item.pk }}: {
+            title: "{{ item.title }}",
+            description: "{{ item.description|escapejs }}",
+            images: [
+                {% for img in item.images.all %}
+                "{{ img.image.url }}"{% if not forloop.last %},{% endif %}
+                {% endfor %}
+            ],
+            tags: [{% for tag in item.tags.all %}"{{ tag.name }}"{% if not forloop.last %},{% endif %}{% endfor %}]
+        }{% if not forloop.last %},{% endif %}
+        {% endfor %}
+    };
+
+    function openModal(pk) {
+        const data = portfolioData[pk];
+        if (!data) return;
+        
+        let imagesHtml = '';
+        if (data.images.length > 0) {
+            imagesHtml = '<div class="modal-images">' + 
+                data.images.map(img => `<img src="${img}" alt="">`).join('') + 
+                '</div>';
+        }
+        
+        let tagsHtml = '';
+        if (data.tags.length > 0) {
+            tagsHtml = '<div class="modal-tags">' + 
+                data.tags.map(tag => `<span>${tag}</span>`).join('') + 
+                '</div>';
+        }
+        
+        document.getElementById('modalBody').innerHTML = 
+            '<h2>' + data.title + '</h2>' + 
+            imagesHtml + 
+            '<p>' + data.description + '</p>' + 
+            tagsHtml;
+        
+        document.getElementById('portfolioModal').style.display = 'block';
+    }
+
+    function closeModal() {
+        document.getElementById('portfolioModal').style.display = 'none';
+    }
+
+    window.onclick = function(event) {
+        const modal = document.getElementById('portfolioModal');
+        if (event.target == modal) {
+            modal.style.display = 'none';
+        }
+    }
+</script>
+{% endblock %}
