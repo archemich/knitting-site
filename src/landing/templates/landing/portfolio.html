@@ -1,145 +1,84 @@
 {% extends 'base.html' %}
+{% load static %}
 
-{% block title %}Портфолио - Вязание на заказ{% endblock %}
+{% block title %}Портфолио - Уютная Петля{% endblock %}
 
 {% block content %}
-<div class="container">
-    <section style="padding: 3rem 0;">
-        <h2 style="text-align: center; margin-bottom: 2rem;">Мои работы</h2>
-        
-        {% if items %}
-        <div class="portfolio-grid">
-            {% for item in items %}
-            <div class="portfolio-card" onclick="openModal({{ item.pk }})">
+<div class="portfolio-hero">
+    <span class="section__label">Каталог</span>
+    <h1>Портфолио работ</h1>
+    <p>Все мои вязаные изделия — каждое создано с любовью и вниманием к деталям</p>
+</div>
+
+<section class="section">
+    {% if items %}
+    <div class="products-grid">
+        {% for item in items %}
+        <div class="card reveal" onclick="openModal({{ item.pk }})">
+            <div class="card__img-wrap">
                 {% with item.images.all|first as main_image %}
                 {% if main_image %}
-                <img src="{{ main_image.image.url }}" alt="{{ item.title }}" class="portfolio-card-image">
+                <img src="{{ main_image.image.url }}" alt="{{ item.title }}" loading="lazy">
                 {% else %}
-                <div class="portfolio-card-placeholder">Нет фото</div>
+                <div style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;">
+                    <i class="material-icons large grey-text">image</i>
+                </div>
                 {% endif %}
                 {% endwith %}
-                <h3>{{ item.title }}</h3>
-                <p>{{ item.description|truncatewords:20 }}</p>
             </div>
-            {% endfor %}
+            <div class="card__body">
+                <div class="card__category">Вязание</div>
+                <h3 class="card__name">{{ item.title }}</h3>
+                <p class="card__desc">{{ item.description|truncatewords:15 }}</p>
+                <div class="card__footer">
+                    <span class="card__price" style="font-size: 1rem; color: var(--clr-text-light);">Подробнее</span>
+                    <button class="card__btn" aria-label="Подробнее">
+                        <i class="material-icons">arrow_forward</i>
+                    </button>
+                </div>
+            </div>
         </div>
-        {% else %}
-        <p style="text-align: center;">Портфолио пока пусто</p>
-        {% endif %}
-    </section>
-</div>
-
-<div id="portfolioModal" class="modal">
-    <div class="modal-content">
-        <span class="modal-close" onclick="closeModal()">&times;</span>
-        <div id="modalBody"></div>
+        {% endfor %}
     </div>
-</div>
+    {% else %}
+    <div class="center-align grey-text" style="padding: 60px 0;">
+        <i class="material-icons large grey-text">photo_library</i>
+        <p style="margin-top: 1rem;">Портфолио пока пусто</p>
+    </div>
+    {% endif %}
+</section>
 
-<style>
-    .portfolio-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-        gap: 2rem;
-    }
-    .portfolio-card {
-        border: 1px solid #ddd;
-        border-radius: 8px;
-        overflow: hidden;
-        cursor: pointer;
-        transition: transform 0.2s, box-shadow 0.2s;
-    }
-    .portfolio-card:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-    }
-    .portfolio-card-image {
-        width: 100%;
-        height: 200px;
-        object-fit: cover;
-    }
-    .portfolio-card-placeholder {
-        width: 100%;
-        height: 200px;
-        background: #f0f0f0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: #999;
-    }
-    .portfolio-card h3 {
-        padding: 1rem 1rem 0.5rem;
-    }
-    .portfolio-card p {
-        padding: 0 1rem 1rem;
-        color: #666;
-    }
-    
-    .modal {
-        display: none;
-        position: fixed;
-        z-index: 1000;
-        left: 0;
-        top: 0;
-        width: 100%;
-        height: 100%;
-        background-color: rgba(0,0,0,0.5);
-    }
-    .modal-content {
-        background-color: #fff;
-        margin: 5% auto;
-        padding: 2rem;
-        border-radius: 8px;
-        max-width: 800px;
-        width: 90%;
-        max-height: 80vh;
-        overflow-y: auto;
-        position: relative;
-    }
-    .modal-close {
-        position: absolute;
-        top: 1rem;
-        right: 1.5rem;
-        font-size: 2rem;
-        cursor: pointer;
-    }
-    .modal-images {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-        gap: 1rem;
-        margin-bottom: 1.5rem;
-    }
-    .modal-images img {
-        width: 100%;
-        height: 200px;
-        object-fit: cover;
-        border-radius: 4px;
-    }
-    .modal-tags {
-        margin-top: 1rem;
-    }
-    .modal-tags span {
-        display: inline-block;
-        background: #f0f0f0;
-        padding: 0.25rem 0.75rem;
-        border-radius: 15px;
-        margin: 0.25rem;
-        font-size: 0.875rem;
-    }
-</style>
+<!-- Modal -->
+<div id="productModal" class="modal" style="max-width: 800px; border-radius: var(--radius);">
+    <div style="display: grid; grid-template-columns: 1fr 1fr;">
+        <div style="background: var(--clr-cream);">
+            <img id="modalImage" src="" alt="" style="width: 100%; height: 100%; object-fit: cover;">
+        </div>
+        <div style="padding: 2rem; display: flex; flex-direction: column; justify-content: center;">
+            <h4 id="modalTitle" style="margin-bottom: 1rem;"></h4>
+            <p id="modalDescription" style="color: var(--clr-text-light); line-height: 1.7;"></p>
+            <div id="modalTags" style="margin-top: 1rem;"></div>
+            <div style="margin-top: 1.5rem;">
+                <a href="#" id="modalDetailLink" class="btn btn--primary">
+                    Открыть подробнее
+                    <i class="material-icons right">open_in_new</i>
+                </a>
+            </div>
+        </div>
+    </div>
+    <a href="#!" class="modal-close btn-flat" style="position: absolute; top: 1rem; right: 1rem;">
+        <i class="material-icons">close</i>
+    </a>
+</div>
 
 <script>
     const portfolioData = {
         {% for item in items %}
         {{ item.pk }}: {
-            title: "{{ item.title }}",
+            title: "{{ item.title|escapejs }}",
             description: "{{ item.description|escapejs }}",
-            images: [
-                {% for img in item.images.all %}
-                "{{ img.image.url }}"{% if not forloop.last %},{% endif %}
-                {% endfor %}
-            ],
-            tags: [{% for tag in item.tags.all %}"{{ tag.name }}"{% if not forloop.last %},{% endif %}{% endfor %}]
+            image: "{% with item.images.all|first as main_img %}{{ main_img.image.url|default:'' }}{% endwith %}",
+            tags: [{% for tag in item.tags.all %}"{{ tag.name|escapejs }}"{% if not forloop.last %},{% endif %}{% endfor %}]
         }{% if not forloop.last %},{% endif %}
         {% endfor %}
     };
@@ -147,39 +86,37 @@
     function openModal(pk) {
         const data = portfolioData[pk];
         if (!data) return;
-        
-        let imagesHtml = '';
-        if (data.images.length > 0) {
-            imagesHtml = '<div class="modal-images">' + 
-                data.images.map(img => `<img src="${img}" alt="">`).join('') + 
-                '</div>';
-        }
-        
+
+        document.getElementById('modalTitle').textContent = data.title;
+        document.getElementById('modalDescription').textContent = data.description;
+        document.getElementById('modalImage').src = data.image || 'https://via.placeholder.com/400x300?text=No+Image';
+        document.getElementById('modalDetailLink').href = '/portfolio/' + pk + '/';
+
         let tagsHtml = '';
-        if (data.tags.length > 0) {
-            tagsHtml = '<div class="modal-tags">' + 
-                data.tags.map(tag => `<span>${tag}</span>`).join('') + 
-                '</div>';
+        if (data.tags && data.tags.length > 0) {
+            tagsHtml = '<div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">';
+            data.tags.forEach(function(tag) {
+                tagsHtml += '<span style="background: var(--clr-cream); color: var(--clr-accent-dark); padding: 0.25rem 0.75rem; border-radius: 50px; font-size: 0.85rem;">' + tag + '</span>';
+            });
+            tagsHtml += '</div>';
         }
-        
-        document.getElementById('modalBody').innerHTML = 
-            '<h2>' + data.title + '</h2>' + 
-            imagesHtml + 
-            '<p>' + data.description + '</p>' + 
-            tagsHtml;
-        
-        document.getElementById('portfolioModal').style.display = 'block';
-    }
+        document.getElementById('modalTags').innerHTML = tagsHtml;
 
-    function closeModal() {
-        document.getElementById('portfolioModal').style.display = 'none';
-    }
-
-    window.onclick = function(event) {
-        const modal = document.getElementById('portfolioModal');
-        if (event.target == modal) {
-            modal.style.display = 'none';
+        var modalEl = document.getElementById('productModal');
+        var instance = M.Modal.getInstance(modalEl);
+        if (instance) {
+            instance.open();
+        } else {
+            var newInstance = M.Modal.init(modalEl);
+            newInstance.open();
         }
     }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        var modalEl = document.getElementById('productModal');
+        if (modalEl) {
+            M.Modal.init(modalEl);
+        }
+    });
 </script>
 {% endblock %}

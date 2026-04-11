@@ -1,52 +1,268 @@
 {% extends 'base.html' %}
+{% load static %}
 
-{% block title %}Главная - Вязание на заказ{% endblock %}
+{% block title %}Главная - Уютная Петля{% endblock %}
 
 {% block content %}
-<div class="container">
-    <section style="padding: 4rem 0; text-align: center;">
-        <h2>Ручная работа с любовью</h2>
-        <p style="font-size: 1.2rem; margin: 1rem 0;">
-            Индивидуальное вязание на заказ. Свитера, шарфы, шапки, пледы и другие изделия
-        </p>
-        <a href="#contact" class="btn">Оставить заявку</a>
-    </section>
-
-    <section style="padding: 3rem 0;">
-        <h3 style="text-align: center; margin-bottom: 2rem;">Почему выбирают нас</h3>
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem;">
-            <div style="text-align: center; padding: 1rem;">
-                <h4>Натуральные материалы</h4>
-                <p>Используем только качественную пряжу</p>
-            </div>
-            <div style="text-align: center; padding: 1rem;">
-                <h4>Индивидуальный подход</h4>
-                <p>Учитываем все ваши пожелания</p>
-            </div>
-            <div style="text-align: center; padding: 1rem;">
-                <h4>Точно в срок</h4>
-                <p>Соблюдаем оговоренные сроки</p>
-            </div>
+<!-- Hero -->
+<section class="hero">
+    <div class="hero__bg">
+        <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=1200" alt="Вязание">
+    </div>
+    <div class="hero__content">
+        <div class="hero__badge">
+            <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1.5l1.5 3 3.5.5-2.5 2.5.5 3.5L8 9.5 4.9 11l.5-3.5L2.9 5l3.5-.5L8 1.5z"/></svg>
+            Ручная работа с любовью
         </div>
-    </section>
+        <h1 class="hero__title">Вязаные изделия <span>ручной работы</span></h1>
+        <p class="hero__desc">Каждое изделие создаётся вручную из натуральной пряжи. Уют, тепло и индивидуальность в каждой петле.</p>
+        <div class="hero__btns">
+            <a href="{% url 'portfolio' %}" class="btn btn--primary">
+                Смотреть каталог
+                <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h10M10 5l4 4-4 4"/></svg>
+            </a>
+            <a href="#contact" class="btn btn--outline">Оставить заявку</a>
+        </div>
+    </div>
+</section>
 
-    <section id="contact" style="padding: 3rem 0;">
-        <h3 style="text-align: center; margin-bottom: 2rem;">Связаться с нами</h3>
-        <div style="max-width: 600px; margin: 0 auto;">
-            <form method="post">
-                {% csrf_token %}
-                {% for field in form %}
-                <div class="form-group">
-                    {{ field.label_tag }}
-                    {{ field }}
-                    {% if field.errors %}
-                    <small style="color: red;">{{ field.errors }}</small>
-                    {% endif %}
+<!-- Features -->
+<section class="section">
+    <div class="features">
+        <div class="feature reveal">
+            <div class="feature__icon">
+                <i class="material-icons">eco</i>
+            </div>
+            <h3 class="feature__title">Натуральная пряжа</h3>
+            <p class="feature__desc">Только меринос, кашемир и хлопок высшего качества</p>
+        </div>
+        <div class="feature reveal">
+            <div class="feature__icon">
+                <i class="material-icons">favorite</i>
+            </div>
+            <h3 class="feature__title">Сделано с любовью</h3>
+            <p class="feature__desc">Каждое изделие — уникальная ручная работа</p>
+        </div>
+        <div class="feature reveal">
+            <div class="feature__icon">
+                <i class="material-icons">local_shipping</i>
+            </div>
+            <h3 class="feature__title">Доставка по РФ</h3>
+            <p class="feature__desc">Надёжная упаковка и быстрая доставка</p>
+        </div>
+        <div class="feature reveal">
+            <div class="feature__icon">
+                <i class="material-icons">verified</i>
+            </div>
+            <h3 class="feature__title">Гарантия качества</h3>
+            <p class="feature__desc">Если не понравится — вернём деньги</p>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Products -->
+{% if items %}
+<section class="section">
+    <div class="section__header reveal">
+        <span class="section__label">Избранное</span>
+        <h2 class="section__title">Популярные изделия</h2>
+        <p class="section__subtitle">Самые любимые работы наших покупателей</p>
+    </div>
+    <div class="products-grid">
+        {% for item in items|slice:":6" %}
+        <div class="card reveal" onclick="openModal({{ item.pk }})">
+            <div class="card__img-wrap">
+                {% with item.images.all|first as main_image %}
+                {% if main_image %}
+                <img src="{{ main_image.image.url }}" alt="{{ item.title }}" loading="lazy">
+                {% else %}
+                <div style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;">
+                    <i class="material-icons large grey-text">image</i>
                 </div>
-                {% endfor %}
-                <button type="submit" class="btn" style="width: 100%;">Отправить заявку</button>
-            </form>
+                {% endif %}
+                {% endwith %}
+            </div>
+            <div class="card__body">
+                <div class="card__category">Вязание</div>
+                <h3 class="card__name">{{ item.title }}</h3>
+                <p class="card__desc">{{ item.description|truncatewords:15 }}</p>
+            </div>
         </div>
-    </section>
+        {% endfor %}
+    </div>
+    <div style="text-align: center; margin-top: 2rem;">
+        <a href="{% url 'portfolio' %}" class="btn btn--outline">Смотреть все работы</a>
+    </div>
+</section>
+{% endif %}
+
+<!-- About -->
+<section class="section" id="about">
+    <div class="about">
+        <div class="about__img reveal">
+            <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600" alt="О мастере">
+        </div>
+        <div class="about__content reveal">
+            <span class="section__label">О мастере</span>
+            <h2>Привет! Я вяжу для вас</h2>
+            <p>Уже более 5 лет я создаю уютные вязаные вещи, которые дарят тепло и радость. Каждое изделие — это маленькая история, связанная из натуральных нитей.</p>
+            <p>Я работаю только с проверенной пряжей от лучших производителей. Мериносовая шерсть, кашемир, хлопок — каждая нить выбирается с особым вниманием.</p>
+            <p>Возможен индивидуальный заказ: свяжу что угодно по вашему эскизу или фото!</p>
+            <div class="about__stats">
+                <div>
+                    <div class="stat__num">200+</div>
+                    <div class="stat__label">Изделий создано</div>
+                </div>
+                <div>
+                    <div class="stat__num">5</div>
+                    <div class="stat__label">Лет опыта</div>
+                </div>
+                <div>
+                    <div class="stat__num">150+</div>
+                    <div class="stat__label">Довольных клиентов</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Contact Form -->
+<section class="section" id="contact">
+    <div class="section__header reveal">
+        <span class="section__label">Контакты</span>
+        <h2 class="section__title">Свяжитесь с нами</h2>
+        <p class="section__subtitle">Оставьте заявку и мы ответим в ближайшее время</p>
+    </div>
+    <div class="contact-section reveal">
+        <form method="post" class="contact-form">
+            {% csrf_token %}
+            <div class="row">
+                <div class="col s12 m6">
+                    <div class="form-group">
+                        <label for="id_name">Ваше имя</label>
+                        <input id="id_name" name="name" type="text" required>
+                    </div>
+                </div>
+                <div class="col s12 m6">
+                    <div class="form-group">
+                        <label for="id_email">Email</label>
+                        <input id="id_email" name="email" type="email" required>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col s12">
+                    <div class="form-group">
+                        <label for="id_phone">Телефон (необязательно)</label>
+                        <input id="id_phone" name="phone" type="tel">
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col s12">
+                    <div class="form-group">
+                        <label for="id_message">Сообщение</label>
+                        <textarea id="id_message" name="message" required></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="row center-align">
+                <button class="btn btn--primary" type="submit">
+                    Отправить заявку
+                    <i class="material-icons right">send</i>
+                </button>
+            </div>
+        </form>
+    </div>
+</section>
+
+<!-- Feedbacks -->
+{% if feedbacks %}
+<section class="section">
+    <div class="section__header reveal">
+        <span class="section__label">Отзывы</span>
+        <h2 class="section__title">Что говорят клиенты</h2>
+    </div>
+    <div class="feedbacks-grid">
+        {% for feedback in feedbacks %}
+        <div class="feedback-card reveal">
+            <p class="feedback-card__text">"{{ feedback.message }}"</p>
+            <p class="feedback-card__author">{{ feedback.name }}</p>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<!-- Modal for products -->
+<div id="productModal" class="modal" style="max-width: 800px; border-radius: var(--radius);">
+    <div style="display: grid; grid-template-columns: 1fr 1fr;">
+        <div style="background: var(--clr-cream);">
+            <img id="modalImage" src="" alt="" style="width: 100%; height: 100%; object-fit: cover;">
+        </div>
+        <div style="padding: 2rem; display: flex; flex-direction: column; justify-content: center;">
+            <h4 id="modalTitle" style="margin-bottom: 1rem;"></h4>
+            <p id="modalDescription" style="color: var(--clr-text-light); line-height: 1.7;"></p>
+            <div id="modalTags" style="margin-top: 1rem;"></div>
+            <div style="margin-top: 1.5rem;">
+                <a href="#" id="modalDetailLink" class="btn btn--primary">
+                    Открыть подробнее
+                    <i class="material-icons right">open_in_new</i>
+                </a>
+            </div>
+        </div>
+    </div>
+    <a href="#!" class="modal-close btn-flat" style="position: absolute; top: 1rem; right: 1rem;">
+        <i class="material-icons">close</i>
+    </a>
 </div>
+
+<script>
+    const portfolioData = {
+        {% for item in items %}
+        {{ item.pk }}: {
+            title: "{{ item.title|escapejs }}",
+            description: "{{ item.description|escapejs }}",
+            image: "{% with item.images.all|first as main_img %}{{ main_img.image.url|default:'' }}{% endwith %}",
+            tags: [{% for tag in item.tags.all %}"{{ tag.name|escapejs }}"{% if not forloop.last %},{% endif %}{% endfor %}]
+        }{% if not forloop.last %},{% endif %}
+        {% endfor %}
+    };
+
+    function openModal(pk) {
+        const data = portfolioData[pk];
+        if (!data) return;
+
+        document.getElementById('modalTitle').textContent = data.title;
+        document.getElementById('modalDescription').textContent = data.description;
+        document.getElementById('modalImage').src = data.image || 'https://via.placeholder.com/400x300?text=No+Image';
+        document.getElementById('modalDetailLink').href = '/portfolio/' + pk + '/';
+
+        let tagsHtml = '';
+        if (data.tags && data.tags.length > 0) {
+            tagsHtml = '<div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">';
+            data.tags.forEach(function(tag) {
+                tagsHtml += '<span class="chip" style="background: var(--clr-cream); color: var(--clr-accent-dark); padding: 0.25rem 0.75rem; border-radius: 50px; font-size: 0.85rem;">' + tag + '</span>';
+            });
+            tagsHtml += '</div>';
+        }
+        document.getElementById('modalTags').innerHTML = tagsHtml;
+
+        var modalEl = document.getElementById('productModal');
+        var instance = M.Modal.getInstance(modalEl);
+        if (instance) {
+            instance.open();
+        } else {
+            var newInstance = M.Modal.init(modalEl);
+            newInstance.open();
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        var modalEl = document.getElementById('productModal');
+        if (modalEl) {
+            M.Modal.init(modalEl);
+        }
+    });
+</script>
 {% endblock %}

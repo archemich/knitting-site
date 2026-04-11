@@ -2,4 +2,7 @@ from django.apps import AppConfig
 
 
 class LandingConfig(AppConfig):
-    name = 'landing'
+    name = "landing"
+
+    def ready(self):
+        import landing.signals  # noqa

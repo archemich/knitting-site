@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ item.title }} - Уютная Петля{% endblock %}
+
+{% block content %}
+<div class="portfolio-hero">
+    <div class="section__label">Изделие</div>
+    </br>
+    <a href="{% url 'portfolio' %}" class="btn btn--outline" style="margin-bottom: 1rem;">
+        <i class="material-icons left">arrow_back</i>Назад к портфолио
+    </a>
+
+    <h1>{{ item.title }}</h1>
+</div>
+
+<section class="section">
+    <div class="about" style="grid-template-columns: 1.2fr 1fr;">
+        <div class="reveal">
+            {% if item.images.all %}
+            <div class="products-grid">
+                {% for img in item.images.all %}
+                <div class="card" style="cursor: default;">
+                    <div class="card__img-wrap">
+                        <img src="{{ img.image.url }}" alt="{{ item.title }}" loading="lazy">
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div style="background: var(--clr-cream); border-radius: var(--radius); height: 400px; display: flex; align-items: center; justify-content: center;">
+                <i class="material-icons large grey-text">image</i>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="about__content reveal">
+            <span class="section__label">Описание</span>
+            <p style="color: var(--clr-text-light); line-height: 1.8;">{{ item.description|linebreaks }}</p>
+
+            {% if item.tags.all %}
+            <div style="margin-top: 2rem;">
+                <span class="section__label">Теги</span>
+                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.5rem;">
+                    {% for tag in item.tags.all %}
+                    <span class="chip" style="background: var(--clr-cream); color: var(--clr-accent-dark);">{{ tag.name }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+{% if item.creator %}
+                <p style="color: var(--clr-text-light);">
+                    <i class="material-icons tiny" style="vertical-align: middle;">person</i>
+                    Мастер: {{ item.creator.username }}
+                </p>
+                {% endif %}
+
+            <div style="margin-top: 2rem;">
+                <a href="{% url 'landing' %}#contact" class="btn btn--primary">
+                    Заказать подобное
+                    <i class="material-icons right">send</i>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
