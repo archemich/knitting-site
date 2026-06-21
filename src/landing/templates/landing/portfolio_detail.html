@@ -56,11 +56,17 @@
                 </p>
                 {% endif %}
 
-            <div style="margin-top: 2rem;">
+            <div style="margin-top: 2rem; display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;">
                 <a href="{% url 'landing' %}#contact" class="btn btn--primary">
                     Заказать подобное
                     <i class="material-icons right">send</i>
                 </a>
+                {% if perms.landing.delete_portfolioitem %}
+                <a href="{% url 'portfolio_delete' item.pk %}" class="btn btn--outline"
+                   style="border-color: #b54545; color: #b54545;">
+                    <i class="material-icons left">delete</i>Удалить
+                </a>
+                {% endif %}
             </div>
         </div>
     </div>

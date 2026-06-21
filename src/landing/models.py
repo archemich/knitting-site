@@ -5,29 +5,42 @@ from taggit.managers import TaggableManager
 
 
 class Profile(models.Model):
-    class Role(models.TextChoices):
-        CREATOR = "creator", "Создатель"
-        MODERATOR = "moderator", "Модератор"
-        ADMIN = "admin", "Админ"
+    """Профиль пользователя с дополнительными (неавторизационными) полями.
 
-    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="profile")
-    role = models.CharField(max_length=20, choices=Role.choices, default=Role.CREATOR)
+    Роли и права хранятся штатно в ``auth.Group`` и ``auth.Permission``.
+    Эта модель существует исключительно для расширения пользователя
+    биографией, телефоном и аватаром.
+    """
+
+    user = models.OneToOneField(
+        User, on_delete=models.CASCADE, related_name="profile"
+    )
+    bio = models.TextField(blank=True, default="")
+    phone = models.CharField(max_length=20, blank=True, default="")
+    avatar = models.ImageField(
+        upload_to="avatars/", blank=True, null=True
+    )
 
     class Meta:
         verbose_name = "Профиль"
         verbose_name_plural = "Профили"
+        ordering = ["user__username"]
 
     def __str__(self):
-        return f"{self.user.username} ({self.get_role_display()})"
+        return self.user.username
 
-    def is_creator(self):
-        return self.role in (self.Role.CREATOR, self.Role.MODERATOR, self.Role.ADMIN)
+    @property
+    def primary_role(self):
+        """Отображаемое имя основной роли пользователя."""
+        from landing.constants import primary_role_name
 
-    def is_moderator(self):
-        return self.role in (self.Role.MODERATOR, self.Role.ADMIN)
+        return primary_role_name(self.user)
 
-    def is_admin(self):
-        return self.role == self.Role.ADMIN
+    def role_level(self):
+        """Числовой уровень роли для иерархических проверок."""
+        from landing.constants import role_level
+
+        return role_level(self.user)
 
 
 ## Portfolio
@@ -38,9 +51,37 @@ class PortfolioItem(models.Model):
     description = models.TextField(default="")
     created_at = models.DateTimeField(auto_now_add=True)
     creator = models.ForeignKey(
-        User, on_delete=models.SET_NULL, null=True, related_name="portfolio_items"
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        related_name="portfolio_items",
     )
     tags = TaggableManager()
+
+    class Meta:
+        verbose_name = "Работа"
+        verbose_name_plural = "Работы"
+        ordering = ["-created_at"]
+        permissions = (
+            (
+                "moderate_portfolioitem",
+                "Может модерировать работы (удалять, скрывать)",
+            ),
+            (
+                "publish_portfolioitem",
+                "Может публиковать работы, одобренные модератором",
+            ),
+        )
+
+    def __str__(self):
+        return self.title
+
+    def can_be_deleted_by(self, user):
+        if not user.is_authenticated:
+            return False
+        if user.has_perm("landing.delete_portfolioitem"):
+            return True
+        return self.creator_id == user.id
 
 
 class PortfolioImage(models.Model):
@@ -51,6 +92,8 @@ class PortfolioImage(models.Model):
     is_main = models.BooleanField(default=False)
 
     class Meta:
+        verbose_name = "Фотография работы"
+        verbose_name_plural = "Фотографии работ"
         constraints = [
             models.UniqueConstraint(
                 fields=["item"],
@@ -71,10 +114,20 @@ class Feedback(models.Model):
     phone = models.CharField(max_length=20, blank=True, editable=False)
     message = models.TextField(editable=False)
     created_at = models.DateTimeField(auto_now_add=True)
-    status = models.CharField(max_length=20, choices=Status.choices, default=Status.NEW)
+    status = models.CharField(
+        max_length=20, choices=Status.choices, default=Status.NEW
+    )
 
     class Meta:
         ordering = ["-created_at"]
+        verbose_name = "Заявка/отзыв"
+        verbose_name_plural = "Заявки и отзывы"
+        permissions = (
+            (
+                "change_feedback_status",
+                "Может менять статус заявки (new → reviewed → completed)",
+            ),
+        )
 
     def __str__(self):
         return f"{self.name} - {self.created_at:%d.%m.%Y}"

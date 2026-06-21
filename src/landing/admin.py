@@ -2,7 +2,8 @@ from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 from django.contrib.auth.models import User
 
-from .models import PortfolioItem, PortfolioImage, Feedback, Profile
+from landing.constants import ROLE_ADMINS
+from landing.models import Feedback, PortfolioImage, PortfolioItem, Profile
 
 
 class ProfileInline(admin.StackedInline):
@@ -10,6 +11,7 @@ class ProfileInline(admin.StackedInline):
     can_delete = False
     verbose_name = "Профиль"
     verbose_name_plural = "Профили"
+    fields = ("bio", "phone", "avatar")
 
 
 class PortfolioImageInline(admin.StackedInline):
@@ -23,8 +25,8 @@ class UserAdmin(BaseUserAdmin):
 
     def get_form(self, request, obj=None, **kwargs):
         form = super().get_form(request, obj, **kwargs)
-        if obj and not request.user.profile.is_admin():
-            for field in ["is_staff", "is_superuser", "groups", "user_permissions"]:
+        if obj and not request.user.groups.filter(name=ROLE_ADMINS).exists():
+            for field in ("is_staff", "is_superuser", "user_permissions"):
                 if field in form.base_fields:
                     form.base_fields[field].disabled = True
         return form
@@ -50,6 +52,12 @@ class FeedbackAdmin(admin.ModelAdmin):
     list_filter = ("status", "created_at")
     search_fields = ("name", "email", "message")
     readonly_fields = ("name", "email", "phone", "message", "created_at")
+
+
+@admin.register(Profile)
+class ProfileAdmin(admin.ModelAdmin):
+    list_display = ("user", "primary_role", "phone")
+    search_fields = ("user__username", "user__email", "phone")
 
 
 admin.site.unregister(User)

@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Удаление работы - Уютная Петля{% endblock %}
+
+{% block content %}
+<div class="portfolio-hero">
+    <span class="section__label">Подтверждение</span>
+    <h1>Удалить работу?</h1>
+    <p>Это действие нельзя отменить.</p>
+</div>
+
+<section class="section">
+    <div class="card reveal" style="max-width: 560px; margin: 0 auto; padding: 2rem;">
+        <h3 style="margin-bottom: 0.5rem;">{{ item.title }}</h3>
+        <p style="color: var(--clr-text-light);">{{ item.description|truncatewords:25 }}</p>
+
+        <form method="post" action="{% url 'portfolio_delete' item.pk %}" style="margin-top: 1.5rem;">
+            {% csrf_token %}
+            <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                <button type="submit" class="btn"
+                        style="background: #b54545; color: #fff;">
+                    <i class="material-icons left">delete</i>Удалить
+                </button>
+                <a href="{% url 'portfolio_detail' item.pk %}" class="btn btn--outline">
+                    <i class="material-icons left">close</i>Отмена
+                </a>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}
